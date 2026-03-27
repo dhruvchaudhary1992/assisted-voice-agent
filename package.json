@@ -1,0 +1,18 @@
+{
+  "name": "heartlink-voice-agent",
+  "version": "1.0.0",
+  "description": "HeartLink Matchmaking Service — AI Voice Agent powered by Twilio + OpenAI Realtime API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "googleapis": "^171.4.0",
+    "localtunnel": "^2.0.2",
+    "openai": "^4.77.0",
+    "twilio": "^5.13.1"
+  }
+}

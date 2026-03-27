@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Self-Improvement · Assisted</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a6b45;
+      color: #fff;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-family: 'Fraunces', serif; font-size: 1.5rem; }
+    header span { font-size: 0.85rem; opacity: 0.75; }
+
+    main { max-width: 1000px; margin: 40px auto; padding: 0 24px 80px; }
+
+    #loading {
+      text-align: center;
+      padding: 80px 0;
+    }
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid #d4e8dc;
+      border-top-color: #1a6b45;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading p { color: #555; }
+
+    #error-box {
+      display: none;
+      background: #fff3f3;
+      border: 1px solid #f5c6c6;
+      border-radius: 12px;
+      padding: 24px;
+      color: #c00;
+    }
+
+    /* Score banner */
+    .score-banner {
+      background: #1a6b45;
+      color: #fff;
+      border-radius: 16px;
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      margin-bottom: 28px;
+    }
+    .score-circle {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      border: 4px solid #c9a535;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .score-circle .num {
+      font-family: 'Fraunces', serif;
+      font-size: 2rem;
+      line-height: 1;
+      color: #c9a535;
+    }
+    .score-circle .label { font-size: 0.65rem; opacity: 0.8; }
+    .score-text h2 { font-family: 'Fraunces', serif; font-size: 1.25rem; margin-bottom: 8px; }
+    .score-text p { font-size: 0.9rem; opacity: 0.85; line-height: 1.5; }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .stat-card .val {
+      font-family: 'Fraunces', serif;
+      font-size: 2rem;
+      color: #1a6b45;
+    }
+    .stat-card .lbl { font-size: 0.78rem; color: #666; margin-top: 4px; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.1rem;
+      color: #1a6b45;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Common questions */
+    .q-list { display: flex; flex-direction: column; gap: 10px; }
+    .q-item { display: flex; align-items: center; gap: 12px; }
+    .q-bar-wrap { flex: 1; background: #f0f0ec; border-radius: 99px; height: 10px; }
+    .q-bar { background: #1a6b45; border-radius: 99px; height: 100%; transition: width 0.6s ease; }
+    .q-label { font-size: 0.85rem; min-width: 220px; color: #333; }
+    .q-count { font-size: 0.8rem; color: #888; min-width: 28px; text-align: right; }
+
+    /* Strengths */
+    .tag-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tag {
+      background: #e8f3ed;
+      color: #1a6b45;
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    /* Improvement areas */
+    .improve-list { display: flex; flex-direction: column; gap: 16px; }
+    .improve-item {
+      border-left: 3px solid #c9a535;
+      padding-left: 16px;
+    }
+    .improve-item .issue { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .improve-item .example {
+      font-size: 0.82rem;
+      color: #666;
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+    .improve-item .suggestion {
+      font-size: 0.85rem;
+      color: #1a6b45;
+      background: #f0f8f4;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* Prompt suggestions */
+    .prompt-list { display: flex; flex-direction: column; gap: 10px; }
+    .prompt-item {
+      background: #fdf8ec;
+      border: 1px solid #e8d898;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .prompt-item::before { content: '→  '; color: #c9a535; font-weight: 600; }
+
+    /* Sentiment badge */
+    .sentiment {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .sentiment.positive { background: #e8f3ed; color: #1a6b45; }
+    .sentiment.mixed    { background: #fdf8ec; color: #a07a00; }
+    .sentiment.negative { background: #fdf0f0; color: #c00; }
+
+    .meta { font-size: 0.75rem; color: #999; margin-top: 24px; text-align: center; }
+
+    button#refresh-btn {
+      background: #1a6b45;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+    button#refresh-btn:hover { background: #14573a; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Assisted · Agent Analysis</h1>
+  <button id="refresh-btn" onclick="loadAnalysis()">Re-analyze</button>
+</header>
+
+<main>
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>Fetching transcripts and running GPT-4o analysis…</p>
+  </div>
+
+  <div id="error-box"></div>
+  <div id="report" style="display:none"></div>
+</main>
+
+<script>
+async function loadAnalysis() {
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('report').style.display = 'none';
+
+  try {
+    const res = await fetch('/api/analyze');
+    const data = await res.json();
+
+    document.getElementById('loading').style.display = 'none';
+
+    if (data.error) {
+      const eb = document.getElementById('error-box');
+      eb.style.display = 'block';
+      eb.textContent = data.message || 'Unknown error. Check server logs.';
+      return;
+    }
+
+    renderReport(data);
+  } catch (e) {
+    document.getElementById('loading').style.display = 'none';
+    const eb = document.getElementById('error-box');
+    eb.style.display = 'block';
+    eb.textContent = 'Failed to reach /api/analyze. Is the server running?';
+  }
+}
+
+function renderReport(d) {
+  const maxQ = Math.max(...(d.common_questions || []).map(q => q.count), 1);
+
+  const questionsHtml = (d.common_questions || []).map(q => `
+    <div class="q-item">
+      <span class="q-label">${esc(q.question)}</span>
+      <div class="q-bar-wrap"><div class="q-bar" style="width:${Math.round(q.count/maxQ*100)}%"></div></div>
+      <span class="q-count">${q.count}×</span>
+    </div>`).join('');
+
+  const strengthsHtml = (d.agent_strengths || []).map(s => `<span class="tag">${esc(s)}</span>`).join('');
+
+  const improvementsHtml = (d.improvement_areas || []).map(i => `
+    <div class="improve-item">
+      <div class="issue">${esc(i.issue)}</div>
+      ${i.example ? `<div class="example">"${esc(i.example)}"</div>` : ''}
+      <div class="suggestion">${esc(i.suggestion)}</div>
+    </div>`).join('');
+
+  const promptsHtml = (d.prompt_suggestions || []).map(p => `
+    <div class="prompt-item">${esc(p)}</div>`).join('');
+
+  const sentimentClass = (d.caller_sentiment || 'mixed').toLowerCase();
+
+  document.getElementById('report').innerHTML = `
+    <div class="score-banner">
+      <div class="score-circle">
+        <span class="num">${d.overall_score}</span>
+        <span class="label">/ 10</span>
+      </div>
+      <div class="score-text">
+        <h2>Agent Quality Score</h2>
+        <p>${esc(d.summary)}</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="val">${d.conversation_count}</div><div class="lbl">Calls Analyzed</div></div>
+      <div class="stat-card"><div class="val">${d.successful_bookings ?? '—'}</div><div class="lbl">Bookings Made</div></div>
+      <div class="stat-card"><div class="val">${d.avg_duration_turns ?? '—'}</div><div class="lbl">Avg Turns / Call</div></div>
+      <div class="stat-card">
+        <div class="val"><span class="sentiment ${sentimentClass}">${d.caller_sentiment ?? '—'}</span></div>
+        <div class="lbl">Caller Sentiment</div>
+      </div>
+    </div>
+
+    ${questionsHtml ? `
+    <div class="card">
+      <h3>📊 Most Common Caller Questions</h3>
+      <div class="q-list">${questionsHtml}</div>
+    </div>` : ''}
+
+    ${strengthsHtml ? `
+    <div class="card">
+      <h3>✅ Agent Strengths</h3>
+      <div class="tag-list">${strengthsHtml}</div>
+    </div>` : ''}
+
+    ${improvementsHtml ? `
+    <div class="card">
+      <h3>⚠️ Areas to Improve</h3>
+      <div class="improve-list">${improvementsHtml}</div>
+    </div>` : ''}
+
+    ${d.drop_off_patterns ? `
+    <div class="card">
+      <h3>📉 Drop-off Patterns</h3>
+      <p style="font-size:0.9rem;line-height:1.6;color:#444">${esc(d.drop_off_patterns)}</p>
+    </div>` : ''}
+
+    ${promptsHtml ? `
+    <div class="card">
+      <h3>💡 Suggested Prompt Improvements</h3>
+      <div class="prompt-list">${promptsHtml}</div>
+    </div>` : ''}
+
+    <p class="meta">Analyzed ${d.conversation_count} conversations · ${new Date(d.analyzed_at).toLocaleString()}</p>
+  `;
+
+  document.getElementById('report').style.display = 'block';
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+loadAnalysis();
+</script>
+</body>
+</html>

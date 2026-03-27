@@ -1,0 +1,34 @@
+# Environment — never commit secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+server.log
+server-error.log
+
+# ngrok
+ngrok.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code / MCP — contains API keys and local paths
+.mcp.json
+.claude/
+.agents/
+skills-lock.json
+
+# Google service account keys
+*-credentials.json
+*-key.json
+service-account*.json

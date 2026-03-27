@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aria QA Coach — Assisted Service</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #0e1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  header .logo {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c9a535;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #f7fafc;
+  }
+  header p {
+    font-size: 14px;
+    color: #718096;
+    margin-top: 6px;
+  }
+
+  .card {
+    background: #1a202c;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 780px;
+    margin-bottom: 20px;
+  }
+
+  .card h2 {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #c9a535;
+    margin-bottom: 14px;
+  }
+
+  /* Auth gate */
+  #auth-gate { max-width: 420px; text-align: center; }
+  #auth-gate p { font-size: 14px; color: #a0aec0; margin-bottom: 16px; }
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+  input[type="password"], input[type="text"] {
+    flex: 1;
+    background: #2d3748;
+    border: 1px solid #4a5568;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #e2e8f0;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus { border-color: #c9a535; }
+
+  button {
+    background: #c9a535;
+    color: #0e1117;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  button:hover { opacity: 0.85; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.secondary {
+    background: #2d3748;
+    color: #e2e8f0;
+    border: 1px solid #4a5568;
+  }
+
+  .error { color: #fc8181; font-size: 13px; margin-top: 8px; }
+
+  /* Main panel */
+  #main-panel { display: none; }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .toolbar span {
+    font-size: 13px;
+    color: #718096;
+    margin-left: auto;
+  }
+
+  textarea {
+    width: 100%;
+    background: #0e1117;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 13px;
+    font-family: 'Courier New', monospace;
+    color: #cbd5e0;
+    resize: vertical;
+    min-height: 220px;
+    outline: none;
+    line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: #c9a535; }
+  textarea::placeholder { color: #4a5568; }
+
+  /* Result area */
+  #result-card { display: none; }
+
+  #result {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    min-height: 60px;
+  }
+
+  /* Markdown-like formatting via JS */
+  .result-bold { font-weight: 700; color: #f7fafc; }
+  .result-heading { color: #c9a535; font-weight: 700; font-size: 15px; }
+  .result-score { color: #68d391; font-weight: 700; font-size: 16px; }
+  .result-impact-high { color: #fc8181; font-weight: 600; }
+  .result-impact-med { color: #f6ad55; font-weight: 600; }
+  .result-impact-low { color: #68d391; font-weight: 600; }
+
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid #4a5568;
+    border-top-color: #c9a535;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .badge {
+    display: inline-block;
+    background: #2d3748;
+    border: 1px solid #4a5568;
+    border-radius: 6px;
+    font-size: 12px;
+    padding: 3px 10px;
+    color: #a0aec0;
+  }
+  .badge.green { border-color: #276749; color: #68d391; background: #1a2e1f; }
+  .badge.red   { border-color: #742a2a; color: #fc8181; background: #2d1515; }
+
+  .call-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #718096;
+  }
+
+  footer {
+    font-size: 12px;
+    color: #4a5568;
+    text-align: center;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Assisted Service</div>
+  <h1>Aria — QA Coach</h1>
+  <p>Analyse call transcripts, identify gaps, and improve Aria's performance</p>
+</header>
+
+<!-- Auth Gate -->
+<div class="card" id="auth-gate">
+  <h2>Admin Access</h2>
+  <p>This tool is restricted. Enter your admin key to continue.</p>
+  <div class="input-row">
+    <input type="password" id="admin-key-input" placeholder="Enter admin key…" />
+    <button onclick="unlock()">Unlock</button>
+  </div>
+  <div class="error" id="auth-error"></div>
+</div>
+
+<!-- Main Panel -->
+<div id="main-panel" style="width:100%;max-width:780px;">
+
+  <div class="card">
+    <h2>Call Transcript</h2>
+    <div class="toolbar">
+      <button class="secondary" onclick="loadLatestCall()" id="load-btn">Load Latest Call</button>
+      <button class="secondary" onclick="clearAll()">Clear</button>
+      <span id="call-info"></span>
+    </div>
+    <div class="call-meta" id="call-meta"></div>
+    <textarea id="transcript" placeholder="Paste a call transcript here, or click 'Load Latest Call' to pull the most recent one automatically.&#10;&#10;Format example:&#10;ARIA [0s]: Hello! I am Aria from Assisted Service...&#10;CALLER [6s]: Hi, can you explain what Assisted Service is?&#10;ARIA [9s]: Of course! Assisted Service is..."></textarea>
+    <div style="margin-top:12px;display:flex;gap:10px;">
+      <button onclick="analyzeTranscript()" id="analyze-btn">Analyse Transcript</button>
+    </div>
+  </div>
+
+  <div class="card" id="result-card">
+    <h2>QA Analysis</h2>
+    <div id="result"></div>
+  </div>
+
+</div>
+
+<footer>Aria QA Coach — Internal tool · Assisted Service from Matrimony.com group</footer>
+
+<script>
+let adminKey = '';
+
+function unlock() {
+  const key = document.getElementById('admin-key-input').value.trim();
+  if (!key) return;
+  adminKey = key;
+  // Quick auth test
+  fetch('/testing/latest-call?adminKey=' + encodeURIComponent(key))
+    .then(r => {
+      if (r.status === 401) throw new Error('Invalid admin key');
+      return r.json();
+    })
+    .then(() => {
+      document.getElementById('auth-gate').style.display = 'none';
+      document.getElementById('main-panel').style.display = 'block';
+    })
+    .catch(err => {
+      document.getElementById('auth-error').textContent = err.message;
+    });
+}
+
+document.getElementById('admin-key-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') unlock();
+});
+
+function loadLatestCall() {
+  const btn = document.getElementById('load-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Loading…';
+  document.getElementById('call-meta').innerHTML = '';
+
+  fetch('/testing/latest-call?adminKey=' + encodeURIComponent(adminKey))
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) throw new Error(data.error);
+      document.getElementById('transcript').value = data.formatted;
+
+      const statusBadge = data.status === 'success'
+        ? '<span class="badge green">✓ Success</span>'
+        : '<span class="badge red">✗ Failed</span>';
+      document.getElementById('call-meta').innerHTML =
+        `<strong style="color:#e2e8f0">${data.summaryTitle || 'Latest Call'}</strong>` +
+        statusBadge +
+        `<span>${Math.floor(data.duration / 60)}m ${data.duration % 60}s</span>` +
+        `<span style="font-size:11px;color:#4a5568">${data.conversationId}</span>`;
+    })
+    .catch(err => alert('Error: ' + err.message))
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = 'Load Latest Call';
+    });
+}
+
+function clearAll() {
+  document.getElementById('transcript').value = '';
+  document.getElementById('call-meta').innerHTML = '';
+  document.getElementById('result-card').style.display = 'none';
+  document.getElementById('result').textContent = '';
+}
+
+function analyzeTranscript() {
+  const transcript = document.getElementById('transcript').value.trim();
+  if (!transcript) { alert('Please paste a transcript first.'); return; }
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Analysing…';
+
+  const resultCard = document.getElementById('result-card');
+  const resultEl = document.getElementById('result');
+  resultCard.style.display = 'block';
+  resultEl.innerHTML = '<span class="spinner"></span> Analysing transcript with GPT-4o…';
+
+  let buffer = '';
+
+  fetch('/testing/analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-admin-key': adminKey
+    },
+    body: JSON.stringify({ transcript })
+  }).then(res => {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+
+    function read() {
+      reader.read().then(({ done, value }) => {
+        if (done) {
+          renderResult(buffer, resultEl);
+          btn.disabled = false;
+          btn.textContent = 'Analyse Transcript';
+          return;
+        }
+        const text = decoder.decode(value);
+        const lines = text.split('\n');
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const payload = line.slice(6);
+            if (payload === '[DONE]') continue;
+            try {
+              const obj = JSON.parse(payload);
+              if (obj.text) {
+                buffer += obj.text;
+                resultEl.textContent = buffer;
+                resultEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+              }
+            } catch {}
+          }
+        }
+        read();
+      });
+    }
+    read();
+  }).catch(err => {
+    resultEl.textContent = 'Error: ' + err.message;
+    btn.disabled = false;
+    btn.textContent = 'Analyse Transcript';
+  });
+}
+
+function renderResult(text, el) {
+  // Simple markdown-like rendering
+  const lines = text.split('\n');
+  el.innerHTML = lines.map(line => {
+    if (line.startsWith('**OVERALL SCORE')) {
+      return `<div class="result-score">${line.replace(/\*\*/g, '')}</div>`;
+    }
+    if (line.startsWith('**') && line.endsWith('**')) {
+      return `<div class="result-heading">${line.replace(/\*\*/g, '')}</div>`;
+    }
+    if (line.includes('Impact: High')) {
+      return `<div>${escHtml(line).replace('Impact: High', '<span class="result-impact-high">Impact: High</span>')}</div>`;
+    }
+    if (line.includes('Impact: Medium')) {
+      return `<div>${escHtml(line).replace('Impact: Medium', '<span class="result-impact-med">Impact: Medium</span>')}</div>`;
+    }
+    if (line.includes('Impact: Low')) {
+      return `<div>${escHtml(line).replace('Impact: Low', '<span class="result-impact-low">Impact: Low</span>')}</div>`;
+    }
+    if (line.startsWith('---')) {
+      return '<hr style="border-color:#2d3748;margin:12px 0;">';
+    }
+    if (line.startsWith('> ')) {
+      return `<blockquote style="border-left:3px solid #c9a535;padding-left:12px;color:#a0aec0;margin:4px 0;">${escHtml(line.slice(2))}</blockquote>`;
+    }
+    return `<div>${escHtml(line)}</div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+</script>
+</body>
+</html>
